@@ -23,7 +23,7 @@ class Eryx < Formula
       (display (document-name active-document))
     SCHEME
     with_env(ERYX_STATE_DIR: testpath/"state") do
-      assert_match "*Eryx Tutorial*", shell_output("#{Formula["chezscheme"].opt_bin}/chez --script check.ss")
+      assert_match "*Eryx Tutorial*", shell_output("#{formula_opt_bin("chezscheme")}/chez --script check.ss")
     end
   end
 end
