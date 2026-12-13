@@ -1,0 +1,37 @@
+name: Verify public Eryx installation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Formula/eryx.rb
+      - .github/workflows/verify-eryx-install.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - name: Set up Homebrew and tap
+        uses: Homebrew/actions/setup-homebrew@4790763c0a3ba4036f72634dc079c4a7dfcd4878 # 2026.10.19.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install Eryx from the tap
+        run: brew install lesliesrussell/tap/eryx
+
+      - name: Test the installed Eryx runtime and tutorial
+        run: brew test lesliesrussell/tap/eryx
+
+      - name: Verify the executable is linked
+        run: test "$(command -v eryx)" = "$(brew --prefix)/bin/eryx"
