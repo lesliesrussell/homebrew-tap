@@ -1,0 +1,33 @@
+name: Verify public chez-wasm installation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Formula/chez-wasm.rb
+      - .github/workflows/verify-chez-wasm-install.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - name: Set up Homebrew and tap
+        uses: Homebrew/actions/setup-homebrew@4790763c0a3ba4036f72634dc079c4a7dfcd4878 # 2026.10.19.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install chez-wasm from the tap
+        run: brew install lesliesrussell/tap/chez-wasm
+
+      - name: Test the installed chez-wasm runtime
+        run: brew test lesliesrussell/tap/chez-wasm
+
+      - name: Verify the executable is linked
+        run: test "$(command -v chez-wasm)" = "$(brew --prefix)/bin/chez-wasm"
