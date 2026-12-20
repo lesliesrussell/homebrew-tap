@@ -28,10 +28,9 @@ class Moody < Formula
 
   post_install_steps do
     # Homebrew relocates and re-signs Mach-O libraries before this hook.
-    run "/usr/bin/codesign",
-        args: ["--force", "--sign", "-", "{{prefix}}/libexec/Moody.app"],
-        writable_paths: ["libexec/Moody.app"]
-    run "/usr/bin/codesign", args: ["--verify", "--deep", "--strict", "{{prefix}}/libexec/Moody.app"]
+    app = "{{prefix}}/libexec/Moody.app"
+    run "/usr/bin/codesign", args: ["--force", "--sign", "-", app], writable_paths: ["libexec/Moody.app"]
+    run "/usr/bin/codesign", args: ["--verify", "--deep", "--strict", app]
   end
 
   def caveats
