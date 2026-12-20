@@ -27,6 +27,14 @@ class Moody < Formula
     bin.write_exec_script opt_libexec/"Moody.app/Contents/Resources/app/moody-mcp/moody-mcp"
   end
 
+  def post_install
+    # Homebrew relocates and re-signs Mach-O libraries before this hook.
+    # Seal the locally built app again so its resource seal matches them.
+    app = libexec/"Moody.app"
+    system "/usr/bin/codesign", "--force", "--sign", "-", app
+    system "/usr/bin/codesign", "--verify", "--deep", "--strict", app
+  end
+
   def caveats
     <<~EOS
       Run `moody` to open the design board.
@@ -38,6 +46,5 @@ class Moody < Formula
 
   test do
     assert_match "starts the local stdio MCP server", shell_output("#{bin}/moody-mcp --help")
-    assert_match "Moody.app", shell_output("/usr/bin/codesign --verify --verbose=2 --deep --strict '#{libexec}/Moody.app' 2>&1")
   end
 end
