@@ -2,7 +2,6 @@ class Moody < Formula
   desc "Native macOS design board with local MCP integration"
   homepage "https://lesliesrussell.github.io/moody/"
   url "https://github.com/lesliesrussell/moody/releases/download/v0.1.0/Moody-0.1.0-source.tar.gz"
-  version "0.1.0"
   sha256 "933879d0e5056dac23ca6c5aee10f443f97399c24068a3628d1928955fcc1f46"
 
   depends_on "bun" => :build
@@ -27,12 +26,12 @@ class Moody < Formula
     bin.write_exec_script opt_libexec/"Moody.app/Contents/Resources/app/moody-mcp/moody-mcp"
   end
 
-  def post_install
+  post_install_steps do
     # Homebrew relocates and re-signs Mach-O libraries before this hook.
-    # Seal the locally built app again so its resource seal matches them.
-    app = libexec/"Moody.app"
-    system "/usr/bin/codesign", "--force", "--sign", "-", app
-    system "/usr/bin/codesign", "--verify", "--deep", "--strict", app
+    run "/usr/bin/codesign",
+        args: ["--force", "--sign", "-", "{{prefix}}/libexec/Moody.app"],
+        writable_paths: ["libexec/Moody.app"]
+    run "/usr/bin/codesign", args: ["--verify", "--deep", "--strict", "{{prefix}}/libexec/Moody.app"]
   end
 
   def caveats
