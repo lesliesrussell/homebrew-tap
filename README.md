@@ -17,6 +17,15 @@ brew upgrade lesliesrussell/tap/dunk
 brew uninstall dunk
 ```
 
+## Install born
+
+```sh
+brew install lesliesrussell/tap/born
+born
+```
+
+[born](https://github.com/lesliesrussell/born) is a bash-compatible shell written in Blood. The formula installs the prebuilt binary from the release, for Apple silicon and macOS 15 or later.
+
 ## Install chez-wasm
 
 ```sh
