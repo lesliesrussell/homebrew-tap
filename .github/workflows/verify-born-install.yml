@@ -1,0 +1,33 @@
+name: Verify public born installation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Formula/born.rb
+      - .github/workflows/verify-born-install.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - name: Set up Homebrew and tap
+        uses: Homebrew/actions/setup-homebrew@4790763c0a3ba4036f72634dc079c4a7dfcd4878 # 2026.10.19.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install born from the tap
+        run: brew install lesliesrussell/tap/born
+
+      - name: Test the installed born
+        run: brew test lesliesrussell/tap/born
+
+      - name: Verify the executable is linked
+        run: test "$(command -v born)" = "$(brew --prefix)/bin/born"
